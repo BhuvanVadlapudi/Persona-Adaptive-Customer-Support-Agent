@@ -87,8 +87,19 @@ st.caption("LLM + RAG + Persona Detection + Human Escalation")
 
 
 if not CHROMA_DIR.exists():
-    st.error("ChromaDB not found. Please run `python src/ingest_kb.py` first.")
-    st.stop()
+    st.warning("ChromaDB not found. Building knowledge base index now...")
+
+    with st.spinner("Ingesting knowledge base documents. This may take a moment..."):
+        try:
+            from ingest_kb import main as ingest_knowledge_base
+            ingest_knowledge_base()
+            st.success("Knowledge base index created successfully.")
+            st.rerun()
+        except Exception as error:
+            st.error("Failed to build ChromaDB.")
+            st.exception(error)
+            st.stop()
+    
 
 
 if "messages" not in st.session_state:
