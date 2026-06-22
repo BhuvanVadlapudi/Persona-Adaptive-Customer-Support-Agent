@@ -1,3 +1,4 @@
+import os
 import warnings
 
 import streamlit as st
@@ -75,12 +76,28 @@ def display_handoff_summary(summary):
     st.markdown("**Recommended Next Steps:**")
     st.markdown(summary["recommendation"])
 
+def load_api_key_from_streamlit_secrets():
+    """
+    Loads GOOGLE_API_KEY from Streamlit Cloud secrets and exposes it
+    as an environment variable for LangChain and Gemini SDK.
+    """
+    try:
+        api_key = st.secrets.get("GOOGLE_API_KEY")
+    except Exception:
+        api_key = None
+
+    if api_key:
+        api_key = str(api_key).strip()
+        os.environ["GOOGLE_API_KEY"] = api_key
+        os.environ["GEMINI_API_KEY"] = api_key
 
 st.set_page_config(
     page_title="Persona-Adaptive Customer Support Agent",
     page_icon="🤖",
     layout="wide",
 )
+
+load_api_key_from_streamlit_secrets()
 
 st.title("🤖 Persona-Adaptive Customer Support Agent")
 st.caption("LLM + RAG + Persona Detection + Human Escalation")
